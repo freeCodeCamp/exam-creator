@@ -40,6 +40,16 @@
 - update GitHub Actions: `actions/checkout` v7, `actions/github-script` v9, `peter-evans/create-pull-request` v8
 - devcontainer: Node.js 22 -> 26 (LTS)
 
+## [6.10.0] - 2026-12-09
+
+### Added
+
+- configurable exam metric sample size
+
+### Fixed
+
+- update deps
+
 ## [6.9.0] - 2026-08-04
 
 ### Added
