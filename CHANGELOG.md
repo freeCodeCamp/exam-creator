@@ -21,6 +21,15 @@
     - vertical lines overlayed on answer graph
 - client: show all events on graph
 
+### Added
+
+- configurable attempt sample size for exam metrics (`sampleSize` query param, default 100, max total moderated attempts)
+- client: expensive-query warning, sample size input, and cache expiry on exam metrics page
+
+### Fixed
+
+- exam metrics cache no longer shared between staging and production
+
 ## [6.9.0] - 2026-08-04
 
 ### Added

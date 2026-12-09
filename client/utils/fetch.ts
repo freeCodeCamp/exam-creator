@@ -1023,9 +1023,22 @@ interface GetExamMetricsById {
   exam: ExamCreatorExam;
   attempts: ExamEnvironmentExamAttempt[];
   generations: ExamEnvironmentGeneratedExam[];
+  /** Number of attempts sampled */
+  sampleSize: number;
+  /** Total number of moderated attempts for the exam (max sample size) */
+  totalAttempts: number;
+  /** When the server-side cache of this sample expires */
+  expireAt: Date;
 }
 
-export async function getExamMetricsById(examId: string) {
+// Mirrors server defaults in `server/routes/metrics.rs`
+const DEFAULT_METRICS_SAMPLE_SIZE = 100;
+const METRICS_CACHE_TTL_IN_MS = 2 * 60 * 60 * 1000;
+
+/**
+ * @param sampleSize Number of moderated attempts to sample. Omit for the server default.
+ */
+export async function getExamMetricsById(examId: string, sampleSize?: number) {
   if (import.meta.env.VITE_MOCK_DATA === "true") {
     await delayForTesting(300);
 
@@ -1073,11 +1086,31 @@ export async function getExamMetricsById(examId: string) {
         }),
       );
 
-    const examMetrics: GetExamMetricsById = { exam, attempts, generations };
+    const totalAttempts = attempts.length;
+    const size =
+      sampleSize ?? Math.min(DEFAULT_METRICS_SAMPLE_SIZE, totalAttempts);
+    if (size < 1 && sampleSize !== undefined) {
+      throw new Error("sampleSize must be at least 1");
+    }
+    if (size > totalAttempts) {
+      throw new Error(
+        `sampleSize ${size} exceeds total moderated attempts ${totalAttempts}`,
+      );
+    }
+
+    const examMetrics: GetExamMetricsById = {
+      exam,
+      attempts: attempts.slice(0, size),
+      generations,
+      sampleSize: size,
+      totalAttempts,
+      expireAt: new Date(Date.now() + METRICS_CACHE_TTL_IN_MS),
+    };
     return examMetrics;
   }
 
-  const res = await authorizedFetch(`/api/metrics/exams/${examId}`, {
+  const search = sampleSize === undefined ? "" : `?sampleSize=${sampleSize}`;
+  const res = await authorizedFetch(`/api/metrics/exams/${examId}${search}`, {
     method: "GET",
   });
 

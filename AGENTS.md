@@ -170,6 +170,12 @@ sample.env       Environment variable template
 - `GET /api/users/session` - Current session user
 - `PUT /api/users/session/settings` - Update user settings
 
+**Metrics:**
+
+- `GET /api/metrics/exams` - List exams with attempt counts
+- `GET /api/metrics/attempts` - All attempts' `examId` and `startTime` (cached 24h)
+- `GET /api/metrics/exams/{exam_id}?sampleSize=N` - Random sample of moderated attempts with their generations. `sampleSize` defaults to `min(100, total)`, must be `1..=totalAttempts` (400 otherwise). Cached 2h, one sample per exam per database environment; a different `sampleSize` re-queries and replaces the entry
+
 **State:**
 
 - `PUT /api/state/exams/{exam_id}` - Discard exam state

@@ -36,6 +36,7 @@ import { parseMarkdown, secondsToHumanReadable } from "../utils/question";
 import { TimeTakenDistribution } from "../components/time-taken-distribution";
 import { Tooltip } from "../components/tooltip";
 import { TitleStat } from "../components/ui/title-stat";
+import { MetricsSampleSize } from "../components/metrics-sample-size";
 
 function View() {
   const { id } = useParams({ from: "/metrics/exams/$id" });
@@ -43,10 +44,12 @@ function View() {
 
   const navigate = useNavigate();
 
+  const [sampleSize, setSampleSize] = useState<number | undefined>(undefined);
+
   const examMetricsQuery = useQuery({
-    queryKey: ["metrics", id],
+    queryKey: ["metrics", id, sampleSize],
     enabled: !!user,
-    queryFn: () => getExamMetricsById(id!),
+    queryFn: () => getExamMetricsById(id!, sampleSize),
     retry: false,
     refetchOnWindowFocus: false,
   });
@@ -76,14 +79,30 @@ function View() {
         {examMetricsQuery.isFetching || examMetricsQuery.isPending ? (
           <Spinner color={"teal.focusRing"} size="xl" />
         ) : examMetricsQuery.isError ? (
-          <Text color="red.400" fontSize="lg">
-            Error loading exam: {examMetricsQuery.error.message}
-          </Text>
+          <Stack align="center" gap={4}>
+            <Text color="red.400" fontSize="lg">
+              Error loading exam: {examMetricsQuery.error.message}
+            </Text>
+            {sampleSize !== undefined && (
+              <Button
+                colorPalette="teal"
+                variant="outline"
+                size="sm"
+                onClick={() => setSampleSize(undefined)}
+              >
+                Reset to default sample size
+              </Button>
+            )}
+          </Stack>
         ) : (
           <ViewExamMetrics
             exam={examMetricsQuery.data.exam}
             attempts={examMetricsQuery.data.attempts}
             generations={examMetricsQuery.data.generations}
+            sampleSize={examMetricsQuery.data.sampleSize}
+            totalAttempts={examMetricsQuery.data.totalAttempts}
+            expireAt={examMetricsQuery.data.expireAt}
+            onResample={setSampleSize}
           />
         )}
       </Center>
@@ -95,12 +114,20 @@ interface ViewExamMetricsProps {
   exam: ExamCreatorExam;
   attempts: ExamEnvironmentExamAttempt[];
   generations: ExamEnvironmentGeneratedExam[];
+  sampleSize: number;
+  totalAttempts: number;
+  expireAt: Date;
+  onResample: (sampleSize: number) => void;
 }
 
 function ViewExamMetrics({
   exam,
   attempts,
   generations,
+  sampleSize,
+  totalAttempts,
+  expireAt,
+  onResample,
 }: ViewExamMetricsProps) {
   const { updateActivity } = useContext(UsersWebSocketActivityContext)!;
   const [sigma, setSigma] = useState(50);
@@ -178,6 +205,10 @@ function ViewExamMetrics({
           <Text color="gray.fg" mb={2}>
             This is the analysis of the exam attempts:
           </Text>
+
+          <MetricsSampleSize
+            {...{ sampleSize, totalAttempts, expireAt, onResample }}
+          />
 
           <Heading size="sm" gridColumn="span 3">
             Adjust Histogram Parameters
@@ -401,7 +432,11 @@ function AttemptStats({
   );
 }
 
-function QuestionsView({ exam, attempts, generations }: ViewExamMetricsProps) {
+function QuestionsView({
+  exam,
+  attempts,
+  generations,
+}: Pick<ViewExamMetricsProps, "exam" | "attempts" | "generations">) {
   const [sortKey, setSortKey] = useState<
     "difficulty" | "exam" | "time-spent" | "correct" | "submitted-by"
   >("difficulty");
