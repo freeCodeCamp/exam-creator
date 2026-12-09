@@ -167,6 +167,7 @@ export function TimeTakenDistribution({
               return [`${value} attempts`, "Count"];
             }}
             labelFormatter={(label) => {
+              if (typeof label !== "string") return label;
               const [start, end] = label.split("-");
               const mid = (Number(start) + Number(end)) / 2;
               const humanReadable = secondsToHumanReadable(mid);

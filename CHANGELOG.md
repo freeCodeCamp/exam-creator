@@ -29,6 +29,16 @@
 ### Fixed
 
 - exam metrics cache no longer shared between staging and production
+- docker: runtime image `debian:bookworm-slim` -> `debian:trixie-slim` to match glibc of `rust:1` (trixie) builder
+
+### Changed
+
+- update all JS deps to latest (TypeScript 7, React 19.3, Vite 8.4, Prisma 7.10 - stays on latest stable, not 8.0 RC)
+- update all Rust crates to latest (`axum-streams` 0.31, `rand` 0.10, `sentry` 0.49, `supabase_rs` 0.8, `tower-http` 0.7, `tower-sessions` 0.15)
+  - `reqwest` held at 0.12: `oauth2` 5.0.0 (latest) requires it for `request_async`
+- replace deprecated combined Sentry tracing layer with `SpanLayer` + `BreadcrumbLayer` + `ErrorLayer`
+- update GitHub Actions: `actions/checkout` v7, `actions/github-script` v9, `peter-evans/create-pull-request` v8
+- devcontainer: Node.js 22 -> 26 (LTS)
 
 ## [6.9.0] - 2026-08-04
 

@@ -9,14 +9,18 @@ mod state;
 
 #[tokio::main]
 async fn main() {
-    use tracing::info;
-    use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
+    use sentry::integrations::tracing::{BreadcrumbLayer, ErrorLayer, SpanLayer};
+    use tracing::{Level, info};
+    use tracing_subscriber::{
+        Layer,
+        filter::{LevelFilter, filter_fn},
+        layer::SubscriberExt,
+        util::SubscriberInitExt,
+    };
 
     use crate::{app::app, config::EnvVars};
 
     dotenvy::dotenv().ok();
-
-    let sentry_layer = sentry::integrations::tracing::layer();
 
     tracing_subscriber::registry()
         .with(
@@ -25,7 +29,12 @@ async fn main() {
         )
         // Log to stdout
         .with(tracing_subscriber::fmt::layer().pretty())
-        .with(sentry_layer)
+        // Breadcrumbs must precede errors so they attach to captured error events.
+        .with(SpanLayer::new().with_filter(LevelFilter::INFO))
+        .with(BreadcrumbLayer::new().with_filter(filter_fn(|metadata| {
+            matches!(*metadata.level(), Level::WARN | Level::INFO)
+        })))
+        .with(ErrorLayer::new().with_filter(LevelFilter::ERROR))
         .init();
 
     info!("Starting server...");

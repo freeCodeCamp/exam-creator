@@ -27,7 +27,7 @@ pub enum Error {
     #[error("{0}")]
     TimeConversion(#[from] time::error::ConversionRange),
     #[error("{0}")]
-    Supabase(#[from] supabase_rs::errors::ErrorTypes),
+    Supabase(#[from] supabase_rs::errors::Error),
 }
 
 impl IntoResponse for Error {

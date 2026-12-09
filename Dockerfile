@@ -32,8 +32,8 @@ COPY --from=frontend_builder /app/dist /app/dist
 # Build application
 RUN cargo build --release
 
-# FROM gcr.io/distroless/cc-debian12 AS runtime
-FROM debian:bookworm-slim AS runtime
+# FROM gcr.io/distroless/cc-debian13 AS runtime
+FROM debian:trixie-slim AS runtime
 # Install runtime dependencies for Rust binary (OpenSSL for reqwest/oauth2/mongodb)
 RUN apt-get update -y && \
     apt-get install -y --no-install-recommends \
