@@ -1,6 +1,6 @@
 [package]
 name = "server"
-version = "6.10.0"
+version = "6.10.1"
 edition = "2024"
 publish = false
 
