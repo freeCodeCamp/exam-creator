@@ -28,7 +28,7 @@ pub async fn delete_logout(
         .map(|cookie| cookie.value().to_owned())
         .ok_or(Error::Server(
             StatusCode::UNAUTHORIZED,
-            format!("invalid sid in cookie jar"),
+            "invalid sid in cookie jar".to_string(),
         ))?;
 
     server_state

@@ -19,7 +19,7 @@ pub struct Database {
 }
 
 impl prisma::ExamCreatorUser {
-    pub fn to_session(&self, users: &Vec<User>) -> User {
+    pub fn to_session(&self, users: &[User]) -> User {
         if let Some(user) = users.iter().find(|u| u.email == self.email) {
             user.to_owned()
         } else {

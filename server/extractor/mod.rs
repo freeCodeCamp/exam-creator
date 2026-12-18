@@ -126,7 +126,7 @@ pub async fn ws_handler_users(
         .await?
         .ok_or(Error::Server(
             StatusCode::UNAUTHORIZED,
-            format!("session cookie not behind token"),
+            "session cookie not behind token".to_string(),
         ))?;
 
     let session = state
@@ -136,7 +136,7 @@ pub async fn ws_handler_users(
         .await?
         .ok_or(Error::Server(
             StatusCode::BAD_REQUEST,
-            format!("user session not found"),
+            "user session not found".to_string(),
         ))?;
 
     let user = state

@@ -148,8 +148,7 @@ pub async fn put_exam(
                 "Given exam id {} does not match requested id to edit {}",
                 exam.id, exam_id
             ),
-        )
-        .into());
+        ));
     }
     state
         .production_database

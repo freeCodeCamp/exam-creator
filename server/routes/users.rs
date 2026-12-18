@@ -46,7 +46,7 @@ pub async fn get_session_user(
         .map(|cookie| cookie.value().to_owned())
         .ok_or(Error::Server(
             StatusCode::UNAUTHORIZED,
-            format!("invalid sid in cookie jar"),
+            "invalid sid in cookie jar".to_string(),
         ))?;
 
     session.insert(&web_socket_token, &cookie).await?;
@@ -62,7 +62,7 @@ pub async fn get_session_user(
         picture,
         activity,
         settings,
-    } = exam_creator_user.to_session(&users);
+    } = exam_creator_user.to_session(users);
 
     let session_user = SessionUser {
         name,
@@ -545,8 +545,8 @@ pub async fn delete_user_merge(
 /// value is copied verbatim (as BSON) via [`resolve_selection`], so all `user` model fields -
 /// scalars, objects, and arrays, nested to any depth (objects within arrays, arrays within objects)
 /// - round-trip with their type intact and nothing is hard-coded. Attempts are re-pointed before
-/// deletion so a mid-failure never orphans them. Note: only `exam_attempt.userId` is re-pointed;
-/// other freeCodeCamp collections keyed on the old user id are out of scope for this tool.
+///   deletion so a mid-failure never orphans them. Note: only `exam_attempt.userId` is re-pointed;
+///   other freeCodeCamp collections keyed on the old user id are out of scope for this tool.
 async fn perform_user_merge(
     database: &crate::database::Database,
     survivor_id: ObjectId,

@@ -130,6 +130,8 @@ pub async fn cleanup_online_users(
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "kebab-case", tag = "type", content = "data")]
+// Variant names are intentional; serde tags derive from them (wire format).
+#[allow(clippy::enum_variant_names)]
 pub enum SocketEvents {
     ExamUpdate(prisma::ExamCreatorExam),
     UsersUpdate(Vec<User>),

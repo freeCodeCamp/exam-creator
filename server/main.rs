@@ -47,17 +47,17 @@ async fn main() {
             .traces_sample_rate(0.2)
             .before_send(|event: sentry::protocol::Event<'static>| {
                 // Filter out InvalidConfig errors - check message and exceptions
-                let msg = event.message.as_ref().map(|m| m.as_str()).unwrap_or("");
+                let msg = event.message.as_deref().unwrap_or("");
                 if msg.contains("InvalidConfig") {
                     return None;
                 }
 
                 // Also check exception values
                 for exception in &event.exception {
-                    if let Some(value) = &exception.value {
-                        if value.contains("InvalidConfig") {
-                            return None;
-                        }
+                    if let Some(value) = &exception.value
+                        && value.contains("InvalidConfig")
+                    {
+                        return None;
                     }
                 }
 

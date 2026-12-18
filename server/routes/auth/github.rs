@@ -111,7 +111,7 @@ pub async fn github_handler(
                     .find(|e| e.verified && e.primary)
                     .ok_or(Error::Server(
                         StatusCode::UNAUTHORIZED,
-                        format!("no verified and primary emails associated with GitHub"),
+                        "no verified and primary emails associated with GitHub".to_string(),
                     ))?;
             email.email
         }
@@ -205,7 +205,7 @@ pub async fn github_handler(
         .http_only(true)
         .max_age(expires_in.try_into()?);
 
-    return Ok(jar.add(cookie));
+    Ok(jar.add(cookie))
 }
 
 async fn get_github_user_info(
@@ -263,7 +263,7 @@ async fn get_github_user_emails(
 
     let user_emails_request = http_client
         .get("https://api.github.com/user/emails")
-        .bearer_auth(&access_token)
+        .bearer_auth(access_token)
         .header(USER_AGENT, "Exam Creator (local)")
         // .header(AUTHORIZATION, format!("Bearer {access_token}"))
         .header("X-GitHub-Api-Version", "2022-11-28")
@@ -309,7 +309,7 @@ async fn get_access_token(
     // https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authenticating-to-the-rest-api-with-an-oauth-app#checking-granted-scopes
     let scopes = token.scopes().ok_or(Error::Server(
         StatusCode::UNAUTHORIZED,
-        format!("No scopes provided in GitHub auth"),
+        "No scopes provided in GitHub auth".to_string(),
     ))?;
 
     let scopes = scopes

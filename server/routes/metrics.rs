@@ -199,10 +199,7 @@ pub async fn get_exam_metrics_by_exam_id(
             .await?
             .ok_or(Error::Server(
                 StatusCode::BAD_REQUEST,
-                format!(
-                    "generated exam non-existent: {}",
-                    &attempt.generated_exam_id
-                ),
+                format!("generated exam non-existent: {}", attempt.generated_exam_id),
             ))?;
         generations.push(generation);
     }
@@ -246,7 +243,7 @@ impl TryFrom<bson::Document> for GetAttemptsMetrics {
         let start_time = value.get_datetime("startTime")?;
         Ok(GetAttemptsMetrics {
             exam_id,
-            start_time: start_time.clone(),
+            start_time: *start_time,
         })
     }
 }

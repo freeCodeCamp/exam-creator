@@ -111,23 +111,21 @@ impl TryFrom<bson::Document> for ExamCreatorExam {
     }
 }
 
-impl ToString for ExamEnvironmentExamModerationStatus {
-    fn to_string(&self) -> String {
-        match self {
+impl std::fmt::Display for ExamEnvironmentExamModerationStatus {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
             ExamEnvironmentExamModerationStatus::Approved => "approved",
             ExamEnvironmentExamModerationStatus::Denied => "denied",
             ExamEnvironmentExamModerationStatus::Pending => "pending",
-        }
-        .to_string()
+        })
     }
 }
 
-impl ToString for ExamCreatorDatabaseEnvironment {
-    fn to_string(&self) -> String {
-        match self {
+impl std::fmt::Display for ExamCreatorDatabaseEnvironment {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
             ExamCreatorDatabaseEnvironment::Production => "production",
             ExamCreatorDatabaseEnvironment::Staging => "staging",
-        }
-        .to_string()
+        })
     }
 }

@@ -220,7 +220,7 @@ impl EnvVars {
         };
         assert!(!supabase_key.is_empty(), "SUPABASE_KEY must not be empty");
 
-        let env_vars = Self {
+        Self {
             allowed_origins,
             cookie_key,
             github_client_id,
@@ -236,9 +236,7 @@ impl EnvVars {
             session_ttl_in_s,
             supabase_url,
             supabase_key,
-        };
-
-        env_vars
+        }
     }
 }
 
@@ -363,25 +361,25 @@ pub fn construct_attempt(
             let mut generated = vec![];
             let mut submission_time = None;
             // Attempt question might not exist if not answered
-            if let Some(aqs) = attempt_question_set {
-                if let Some(aq) = aqs.questions.iter().find(|q| q.id == *id) {
-                    selected.extend_from_slice(&aq.answers);
-                    submission_time = Some(aq.submission_time);
-                };
-            }
+            if let Some(aqs) = attempt_question_set
+                && let Some(aq) = aqs.questions.iter().find(|q| q.id == *id)
+            {
+                selected.extend_from_slice(&aq.answers);
+                submission_time = Some(aq.submission_time);
+            };
 
             // TODO: It should be impossible for the generation question set to not exist if the attempt encountered it
-            if let Some(gqs) = generation_question_set {
-                if let Some(gq) = gqs.questions.iter().find(|q| q.id == *id) {
-                    generated.extend_from_slice(&gq.answers);
-                }
+            if let Some(gqs) = generation_question_set
+                && let Some(gq) = gqs.questions.iter().find(|q| q.id == *id)
+            {
+                generated.extend_from_slice(&gq.answers);
             }
 
             let attempt_question_set_question = AttemptQuestionSetQuestion {
-                id: id.clone(),
+                id: *id,
                 text: text.clone(),
                 tags: tags.clone(),
-                deprecated: deprecated.clone(),
+                deprecated: *deprecated,
                 audio: audio.clone(),
                 answers: answers.clone(),
                 selected,
@@ -393,7 +391,7 @@ pub fn construct_attempt(
         }
 
         let attempt_question_set = AttemptQuestionSet {
-            id: id.clone(),
+            id: *id,
             _type: _type.clone(),
             context: context.clone(),
             questions: attempt_questions,
@@ -404,7 +402,7 @@ pub fn construct_attempt(
 
     let start_time = exam_attempt.start_time;
 
-    let attempt = Attempt {
+    Attempt {
         id: exam_attempt.id,
         exam_id: exam_attempt.exam_id,
         user_id: exam_attempt.user_id,
@@ -413,9 +411,7 @@ pub fn construct_attempt(
         question_sets: attempt_question_sets,
         config: config.clone(),
         start_time,
-    };
-
-    attempt
+    }
 }
 
 /// Validate Exam Config:

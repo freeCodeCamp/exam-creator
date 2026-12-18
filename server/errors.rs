@@ -32,7 +32,7 @@ pub enum Error {
 
 impl IntoResponse for Error {
     fn into_response(self) -> Response {
-        let msg = format!("{}", self.to_string());
+        let msg = format!("{}", self);
         let status: StatusCode = self.into();
 
         (status, msg).into_response()

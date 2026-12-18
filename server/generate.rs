@@ -104,7 +104,7 @@ pub fn generate_exam(exam: ExamInput) -> Result<ExamEnvironmentGeneratedExam, Er
 
     // Sort tag config by number of tags in descending order.
     let mut sorted_tag_config = exam.config.tags.clone();
-    sorted_tag_config.sort_by(|a, b| b.group.len().cmp(&a.group.len()));
+    sorted_tag_config.sort_by_key(|a| std::cmp::Reverse(a.group.len()));
 
     // Main allocation loop
     'question_sets_config_loop: for qsc_with_qs in question_sets_config_with_questions.iter_mut() {
