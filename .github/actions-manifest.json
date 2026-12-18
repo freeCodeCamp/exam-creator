@@ -1,0 +1,28 @@
+{
+  "actions": {
+    "actions/checkout": {
+      "semver": "7.0.1",
+      "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+    },
+    "actions/github-script": {
+      "semver": "9.0.0",
+      "sha": "3a2844b7e9c422d3c10d287c895573f7108da1b3"
+    },
+    "digitalocean/action-doctl": {
+      "semver": "2.5.2",
+      "sha": "3cb3953159719656269e044e0e24ca16dd2a690f"
+    },
+    "oven-sh/setup-bun": {
+      "semver": "2.2.0",
+      "sha": "0c5077e51419868618aeaa5fe8019c62421857d6"
+    },
+    "peter-evans/create-pull-request": {
+      "semver": "8.1.4",
+      "sha": "197560e40247a4a511e4a792e6dbcfbcabd37b03"
+    },
+    "raisedadead/action-docr-cleanup": {
+      "semver": "1.1.1",
+      "sha": "1c7d87369bccfdf5da03a9ae3b00eacc3f2a9b51"
+    }
+  }
+}

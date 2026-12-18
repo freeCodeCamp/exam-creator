@@ -17,6 +17,7 @@ Exam Creator is a Rust (Axum) + React (Vite + TypeScript) application for creati
 ## Repository Structure
 
 ```
+scripts/         Repo tooling (actions-manifest.ts)
 client/          React + TypeScript SPA (Vite, Chakra UI)
 server/          Rust Axum backend
   ├── main.rs    Entry point
@@ -59,6 +60,17 @@ sample.env       Environment variable template
 **Prisma:**
 
 - `npx prisma generate` - Generate client (auto-run in Docker)
+
+**GitHub Actions pins:**
+
+`.github/actions-manifest.json` is source of truth for every `uses:` in `.github/workflows/`. Workflows pin by SHA with semver comment (`owner/repo@<sha> # vX.Y.Z`). Never edit pins by hand; CI (`actions-manifest.yaml`) fails on drift.
+
+- `bun run actions check` - Fail if workflows differ from manifest
+- `bun run actions sync` - Rewrite workflow `uses:` from manifest (also pins new `@vN` refs for known actions)
+- `bun run actions update [owner/repo...]` - Bump to latest release (>= 7 days old, never downgrades), then sync
+- `bun run actions add owner/repo[@tag]` - Add action to manifest, then sync
+- `bun run actions verify` - Confirm manifest SHAs match their tags on GitHub
+- Flags: `--dry-run`, `--min-age-days=N`
 
 **Local Dev Workflow:**
 

@@ -23,6 +23,7 @@
 
 ### Added
 
+- ci: `.github/actions-manifest.json` as source of truth for SHA-pinned workflow actions; `scripts/actions-manifest.ts` (`bun run actions check|sync|update|add|verify`) and `actions-manifest.yaml` workflow to block drift
 - configurable attempt sample size for exam metrics (`sampleSize` query param, default 100, max total moderated attempts)
 - client: expensive-query warning, sample size input, and cache expiry on exam metrics page
 
