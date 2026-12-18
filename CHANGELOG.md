@@ -41,6 +41,17 @@
 - update GitHub Actions: `actions/checkout` v7, `actions/github-script` v9, `peter-evans/create-pull-request` v8
 - devcontainer: Node.js 22 -> 26 (LTS)
 
+## [6.10.1] - 2026-12-18
+
+### Changed
+
+- pin actions via manifest (#66)
+
+### Fixed
+
+- clippy warnings
+- update deps
+
 ## [6.10.0] - 2026-12-09
 
 ### Added
