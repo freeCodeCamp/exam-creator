@@ -13,6 +13,8 @@ on:
           - major
         default: patch
 
+permissions: {}
+
 jobs:
   create-version-bump-pr:
     permissions:
@@ -21,13 +23,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: get current version and calculate new version
         id: version
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           RELEASE_TYPE: ${{ inputs.release_type }}
         with:
@@ -55,17 +58,21 @@ jobs:
             console.log(`Bumping version from ${version} to ${newVersion}`)
 
       - name: update Cargo.toml and Cargo.lock
+        env:
+          NEW_VERSION: ${{ steps.version.outputs.new_version }}
         run: |
-          sed -i 's/^version = ".*"/version = "${{ steps.version.outputs.new_version }}"/' Cargo.toml
+          sed -i "s/^version = \".*\"/version = \"$NEW_VERSION\"/" Cargo.toml
           cargo update server
 
       - name: update package.json
+        env:
+          RELEASE_TYPE: ${{ inputs.release_type }}
         run: |
-          npm version ${{ inputs.release_type }} --no-git-tag-version
+          npm version "$RELEASE_TYPE" --no-git-tag-version
 
       - name: generate changelog entry
         id: changelog
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           NEW_VERSION: ${{ steps.version.outputs.new_version }}
         with:
@@ -135,7 +142,7 @@ jobs:
             console.log(section)
 
       - name: create pull request
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "release(${{ inputs.release_type }}): ${{ steps.version.outputs.new_version }}"
