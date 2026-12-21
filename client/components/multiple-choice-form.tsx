@@ -119,6 +119,7 @@ export function MultipleChoiceForm({
           alignSelf="flex-end"
           colorPalette="red"
         >
+          <Checkbox.HiddenInput />
           <Checkbox.Control />
           <Checkbox.Label>Deprecated</Checkbox.Label>
         </Checkbox.Root>

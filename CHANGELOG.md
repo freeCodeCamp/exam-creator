@@ -29,6 +29,7 @@
 
 ### Fixed
 
+- question editor: restored missing checkbox input so clicking Deprecated toggles question status
 - exam metrics cache no longer shared between staging and production
 - docker: runtime image `debian:bookworm-slim` -> `debian:trixie-slim` to match glibc of `rust:1` (trixie) builder
 
